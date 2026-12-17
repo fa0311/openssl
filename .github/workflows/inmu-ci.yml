@@ -1,0 +1,81 @@
+# Copyright 2026 The OpenSSL Project Authors. All Rights Reserved.
+#
+# Licensed under the Apache License 2.0 (the "License").  You may not use
+# this file except in compliance with the License.  You can obtain a copy
+# in the file LICENSE in the source distribution or at
+# https://www.openssl.org/source/license.html
+
+# The checks of this fork: everything that touches the EDINMU algorithms.
+# The workflows that came with OpenSSL cover the rest.
+
+name: inmu CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - inmu
+
+permissions:
+  contents: read
+
+concurrency:
+  group: inmu-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: gcc
+            config: --strict-warnings
+          - name: clang
+            config: --strict-warnings CC=clang
+          - name: no-edinmu
+            config: --strict-warnings no-edinmu
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: config
+        run: ./config --banner=Configured ${{ matrix.config }} && perl configdata.pm --dump
+      - name: make
+        run: make -s -j4
+      - name: make test
+        run: make test HARNESS_JOBS=4
+
+  sanitizers:
+    name: address and undefined behaviour sanitizers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: config
+        run: ./config --banner=Configured --debug enable-asan enable-ubsan no-shared -DPEDANTIC -fno-sanitize=alignment
+      - name: make
+        run: make -s -j4
+      - name: make test
+        run: make test HARNESS_JOBS=4 TESTS='test_edinmu test_evp test_req test_encoder_decoder test_sslapi'
+
+  generated:
+    name: generated files are up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: the reference implementation agrees with RFC 8032
+        run: python3 util/edinmu/ref.py
+      - name: regenerate
+        run: python3 util/edinmu/gen.py
+      - name: config
+        run: ./config --banner=Configured
+      - name: make update
+        run: make -s build_generated && make update
+      - name: nothing changed
+        run: git diff --exit-code

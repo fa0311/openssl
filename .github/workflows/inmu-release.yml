@@ -1,0 +1,185 @@
+# Copyright 2026 The OpenSSL Project Authors. All Rights Reserved.
+#
+# Licensed under the Apache License 2.0 (the "License").  You may not use
+# this file except in compliance with the License.  You can obtain a copy
+# in the file LICENSE in the source distribution or at
+# https://www.openssl.org/source/license.html
+
+# A tag openssl-<version>-inmu.<n> becomes a GitHub release with binaries
+# for Linux, and a container image on the GitHub Container Registry.
+
+name: inmu release
+
+on:
+  push:
+    tags:
+      - 'openssl-*-inmu.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag to release
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+  PREFIX: /opt/openssl-inmu
+
+jobs:
+  binaries:
+    name: binaries (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-22.04
+          - arch: aarch64
+            runner: ubuntu-22.04-arm
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - name: config
+        run: |
+          ./config --banner=Configured --prefix=$PREFIX --openssldir=$PREFIX/ssl \
+              --libdir=lib '-Wl,-rpath,$(LIBRPATH)'
+          perl configdata.pm --dump
+      - name: make
+        run: make -s -j4
+      - name: make test
+        run: make test HARNESS_JOBS=4
+      - name: install
+        run: make -s install DESTDIR=$PWD/stage
+      - name: the installed program works where it will live
+        run: |
+          sudo cp -a stage$PREFIX $PREFIX
+          $PREFIX/bin/openssl version -a
+          cd "$(mktemp -d)"
+          $PREFIX/bin/openssl req -new -x509 -noenc -subj /CN=localhost \
+              -keyout key.pem -out cert.pem
+          $PREFIX/bin/openssl x509 -in cert.pem -noout -text | grep 'Signature Algorithm: ED'
+          $PREFIX/bin/openssl verify -auth_level 0 -CAfile cert.pem cert.pem
+      - name: pack
+        run: |
+          name=${TAG}-linux-${{ matrix.arch }}
+          tar -C stage/opt -czf $name.tar.gz openssl-inmu
+          sha256sum $name.tar.gz > $name.tar.gz.sha256
+      - uses: actions/upload-artifact@v6
+        with:
+          name: binaries-${{ matrix.arch }}
+          path: |
+            *.tar.gz
+            *.tar.gz.sha256
+          if-no-files-found: error
+
+  release:
+    name: GitHub release
+    needs: binaries
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: binaries-*
+          merge-multiple: true
+          path: dist
+      - name: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "OpenSSL with the EDINMU signature algorithms: EdDSA over Edwards curves"
+            echo "whose primes are named after numbers of the \"inmu\" meme."
+            echo
+            echo "**This is a toy. The implementation is not constant time and nobody has"
+            echo "reviewed the curves. Do not protect anything of value with it.**"
+            echo
+            echo "The archives unpack to \`openssl-inmu\`, which is meant to live at"
+            echo "\`$PREFIX\`:"
+            echo
+            echo '```sh'
+            echo "sudo tar -C /opt -xzf $TAG-linux-x86_64.tar.gz"
+            echo "$PREFIX/bin/openssl list -signature-algorithms | grep ED"
+            echo '```'
+            echo
+            echo "The container image is \`ghcr.io/${GITHUB_REPOSITORY}:${TAG#openssl-}\`."
+            echo
+            echo "See [README-INMU.md](https://github.com/${GITHUB_REPOSITORY}/blob/$TAG/README-INMU.md)."
+          } > notes.md
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" \
+                --title "$TAG" --notes-file notes.md --verify-tag
+          fi
+
+  image:
+    name: container image (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - name: log in to the registry
+        run: echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: build
+        run: |
+          image=ghcr.io/${GITHUB_REPOSITORY,,}:${TAG#openssl-}-${{ matrix.arch }}
+          docker build -t "$image" \
+              --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+              --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+              --label "org.opencontainers.image.version=${TAG#openssl-}" \
+              .
+          echo "image=$image" >> "$GITHUB_ENV"
+      - name: the image works
+        run: |
+          docker run --rm "$image" version -a
+          docker run --rm "$image" list -signature-algorithms | grep ED
+          docker run --rm --entrypoint sh "$image" -c '
+              cd /tmp &&
+              openssl req -new -x509 -noenc -subj /CN=localhost -keyout key.pem -out cert.pem &&
+              openssl verify -auth_level 0 -CAfile cert.pem cert.pem'
+      - name: push
+        run: docker push "$image"
+
+  manifest:
+    name: container image (all architectures)
+    needs: image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: log in to the registry
+        run: echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: join the architectures under one tag
+        run: |
+          image=ghcr.io/${GITHUB_REPOSITORY,,}
+          version=${TAG#openssl-}
+          for tag in "$version" latest; do
+            docker buildx imagetools create -t "$image:$tag" \
+                "$image:$version-amd64" "$image:$version-arm64"
+          done
+          docker buildx imagetools inspect "$image:$version"
