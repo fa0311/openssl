@@ -1,6 +1,10 @@
 Welcome to the OpenSSL Project
 ==============================
 
+> **This is not OpenSSL.** It is an unofficial fork that adds the EDINMU toy
+> signature algorithms, see [README-INMU.md](README-INMU.md).
+> Get OpenSSL from <https://github.com/openssl/openssl>.
+
 [![openssl logo]][www.openssl.org]
 
 [![github actions ci badge]][github actions ci]

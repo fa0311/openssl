@@ -43,6 +43,11 @@
 #define UTF8_IN "utf8"
 
 #define DEFAULT_KEY_LENGTH 2048
+#ifndef OPENSSL_NO_EDINMU
+#define DEFAULT_KEY_ALGORITHM "ED11451419194545"
+#else
+#define DEFAULT_KEY_ALGORITHM "RSA"
+#endif
 #define MIN_KEY_LENGTH 512
 #define DEFAULT_DAYS 30 /* default certificate validity period in days */
 #define UNSET_DAYS -2 /* -1 may be used for testing expiration checks */
@@ -1517,11 +1522,11 @@ static EVP_PKEY_CTX *set_keygen_ctx(const char *gstr,
     /* Treat the first part of gstr, and only that */
     if (gstr == NULL) {
         /*
-         * Special case: when no string given, default to RSA and the
-         * key length given by |*pkeylen|.
+         * Special case: when no string given, use the default algorithm.
+         * The key length given by |*pkeylen| is applied below, but only
+         * if that algorithm is RSA.
          */
-        keytype = "RSA";
-        keylen = *pkeylen;
+        keytype = DEFAULT_KEY_ALGORITHM;
     } else if (gstr[0] >= '0' && gstr[0] <= '9') {
         /* Special case: only keylength given from string, so default to RSA */
         keytype = "RSA";

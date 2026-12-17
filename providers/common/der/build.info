@@ -127,6 +127,21 @@ IF[{- !$disabled{'slh-dsa'} -}]
   DEPEND[$DER_SLH_DSA_H]=oids_to_c.pm SLH_DSA.asn1
 ENDIF
 
+#----- EDINMU
+IF[{- !$disabled{edinmu} -}]
+  $DER_EDINMU_H=$INCDIR/der_edinmu.h
+  $DER_EDINMU_GEN=der_edinmu_gen.c
+  $DER_EDINMU_AUX=der_edinmu_key.c
+
+  GENERATE[$DER_EDINMU_GEN]=der_edinmu_gen.c.in
+  DEPEND[$DER_EDINMU_GEN]=oids_to_c.pm EDINMU.asn1
+
+  DEPEND[${DER_EDINMU_GEN/.c/.o}]=$DER_EDINMU_H
+  DEPEND[${DER_EDINMU_AUX/.c/.o}]=$DER_EDINMU_H
+  GENERATE[$DER_EDINMU_H]=$INCDIR/der_edinmu.h.in
+  DEPEND[$DER_EDINMU_H]=oids_to_c.pm EDINMU.asn1
+ENDIF
+
 #----- HKDF
 $DER_HKDF_H=$INCDIR/der_hkdf.h
 $DER_HKDF_GEN=der_hkdf_gen.c
@@ -159,6 +174,10 @@ ENDIF
 
 IF[{- !$disabled{sm2} -}]
   $NONFIPS = $NONFIPS $DER_SM2_GEN $DER_SM2_AUX
+ENDIF
+
+IF[{- !$disabled{edinmu} -}]
+  $NONFIPS = $NONFIPS $DER_EDINMU_GEN $DER_EDINMU_AUX
 ENDIF
 
 IF[{- !$disabled{'slh-dsa'} -}]

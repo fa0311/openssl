@@ -169,11 +169,11 @@ static const char *ocsp_signer_cert = "subinterCA.pem";
 #define CLIENT_VERSION_LEN 2
 
 /* The ssltrace test assumes some options are switched on/off */
-#if !defined(OPENSSL_NO_SSL_TRACE)                                \
-    && defined(OPENSSL_NO_BROTLI) && defined(OPENSSL_NO_ZSTD)     \
-    && !defined(OPENSSL_NO_ECX) && !defined(OPENSSL_NO_DH)        \
-    && !defined(OPENSSL_NO_ML_DSA) && !defined(OPENSSL_NO_ML_KEM) \
-    && !defined(OPENSSL_NO_SLH_DSA)                               \
+#if !defined(OPENSSL_NO_SSL_TRACE)                                 \
+    && defined(OPENSSL_NO_BROTLI) && defined(OPENSSL_NO_ZSTD)      \
+    && !defined(OPENSSL_NO_ECX) && !defined(OPENSSL_NO_DH)         \
+    && !defined(OPENSSL_NO_ML_DSA) && !defined(OPENSSL_NO_ML_KEM)  \
+    && !defined(OPENSSL_NO_SLH_DSA) && !defined(OPENSSL_NO_EDINMU) \
     && !defined(OPENSSL_NO_TLS1_3) && !defined(OPENSSL_NO_SM2)
 #define DO_SSL_TRACE_TEST
 #endif

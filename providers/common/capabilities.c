@@ -17,6 +17,7 @@
 #include "internal/nelem.h"
 #include "internal/tlsgroups.h"
 #include "internal/tlssigalgs.h"
+#include "internal/edinmu_algs.h"
 #include "prov/providercommon.h"
 #include "internal/e_os.h"
 #include "crypto/ml_kem.h"
@@ -361,6 +362,49 @@ static const OSSL_PARAM param_sigalg_list[][10] = {
 };
 #endif
 
+#if !defined(FIPS_MODULE) && !defined(OPENSSL_NO_EDINMU)
+/* The edinmu EdDSA algorithms, for TLS 1.3 only */
+#define EDINMU_SIGALG_CONSTANTS(idx, tlsname, alg, oid, code_point, sec_bits) \
+    { code_point, sec_bits, TLS1_3_VERSION, 0, DTLS1_3_VERSION, 0 },
+static const struct {
+    unsigned int code_point;
+    unsigned int sec_bits;
+    int min_tls;
+    int max_tls;
+    int min_dtls;
+    int max_dtls;
+} edinmu_sigalg_constants[] = {
+    EDINMU_TLS_SIGALGS(EDINMU_SIGALG_CONSTANTS)
+};
+
+#define EDINMU_SIGALG_ENTRY(idx, tlsname, alg, oid, cp, sb)            \
+    {                                                                  \
+        OSSL_PARAM_utf8_string(OSSL_CAPABILITY_TLS_SIGALG_IANA_NAME,   \
+            tlsname, sizeof(tlsname)),                                 \
+        OSSL_PARAM_utf8_string(OSSL_CAPABILITY_TLS_SIGALG_NAME,        \
+            alg, sizeof(alg)),                                         \
+        OSSL_PARAM_utf8_string(OSSL_CAPABILITY_TLS_SIGALG_OID,         \
+            oid, sizeof(oid)),                                         \
+        OSSL_PARAM_uint(OSSL_CAPABILITY_TLS_SIGALG_CODE_POINT,         \
+            (unsigned int *)&edinmu_sigalg_constants[idx].code_point), \
+        OSSL_PARAM_uint(OSSL_CAPABILITY_TLS_SIGALG_SECURITY_BITS,      \
+            (unsigned int *)&edinmu_sigalg_constants[idx].sec_bits),   \
+        OSSL_PARAM_int(OSSL_CAPABILITY_TLS_SIGALG_MIN_TLS,             \
+            (int *)&edinmu_sigalg_constants[idx].min_tls),             \
+        OSSL_PARAM_int(OSSL_CAPABILITY_TLS_SIGALG_MAX_TLS,             \
+            (int *)&edinmu_sigalg_constants[idx].max_tls),             \
+        OSSL_PARAM_int(OSSL_CAPABILITY_TLS_SIGALG_MIN_DTLS,            \
+            (int *)&edinmu_sigalg_constants[idx].min_dtls),            \
+        OSSL_PARAM_int(OSSL_CAPABILITY_TLS_SIGALG_MAX_DTLS,            \
+            (int *)&edinmu_sigalg_constants[idx].max_dtls),            \
+        OSSL_PARAM_END                                                 \
+    },
+
+static const OSSL_PARAM edinmu_sigalg_list[][10] = {
+    EDINMU_TLS_SIGALGS(EDINMU_SIGALG_ENTRY)
+};
+#endif /* !defined(FIPS_MODULE) && !defined(OPENSSL_NO_EDINMU) */
+
 static int tls_sigalg_capability(OSSL_CALLBACK *cb, void *arg)
 {
 #if defined(TLS_SIGALG_ENTRY)
@@ -369,6 +413,15 @@ static int tls_sigalg_capability(OSSL_CALLBACK *cb, void *arg)
     for (i = 0; i < OSSL_NELEM(param_sigalg_list); i++)
         if (!cb(param_sigalg_list[i], arg))
             return 0;
+#endif
+#if !defined(FIPS_MODULE) && !defined(OPENSSL_NO_EDINMU)
+    {
+        size_t j;
+
+        for (j = 0; j < OSSL_NELEM(edinmu_sigalg_list); j++)
+            if (!cb(edinmu_sigalg_list[j], arg))
+                return 0;
+    }
 #endif
     return 1;
 }

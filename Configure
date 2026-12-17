@@ -467,6 +467,7 @@ my @disablables_algorithms = (
     "ec",
     "ec2m",
     "ecx",
+    "edinmu",
     "kbkdf",
     "krb5kdf",
     "gost",

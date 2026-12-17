@@ -12,6 +12,7 @@
 #ifndef OPENSSL_NO_SSL_TRACE
 
 /* Packet trace support for OpenSSL */
+#include "internal/edinmu_algs.h"
 #include "internal/nelem.h"
 #include "internal/ssl_unwrap.h"
 #include "internal/quic_trace.h"
@@ -582,6 +583,11 @@ static const ssl_trace_tbl ssl_mfl_tbl[] = {
     { 4, "max_fragment_length := 2^12 (4096 bytes)" }
 };
 
+#ifndef OPENSSL_NO_EDINMU
+#define EDINMU_TRACE(idx, tlsname, alg, oid, code_point, sec_bits) \
+    { code_point, tlsname }
+#endif
+
 static const ssl_trace_tbl ssl_sigalg_tbl[] = {
     { TLSEXT_SIGALG_ecdsa_secp256r1_sha256, TLSEXT_SIGALG_ecdsa_secp256r1_sha256_name },
     { TLSEXT_SIGALG_ecdsa_secp384r1_sha384, TLSEXT_SIGALG_ecdsa_secp384r1_sha384_name },
@@ -630,6 +636,9 @@ static const ssl_trace_tbl ssl_sigalg_tbl[] = {
     { TLSEXT_SIGALG_slhdsa_shake_192f, TLSEXT_SIGALG_slhdsa_shake_192f_name },
     { TLSEXT_SIGALG_slhdsa_shake_256s, TLSEXT_SIGALG_slhdsa_shake_256s_name },
     { TLSEXT_SIGALG_slhdsa_shake_256f, TLSEXT_SIGALG_slhdsa_shake_256f_name },
+#ifndef OPENSSL_NO_EDINMU
+    EDINMU_TLS_SIGALGS_LIST(EDINMU_TRACE),
+#endif
 };
 
 static const ssl_trace_tbl ssl_ctype_tbl[] = {

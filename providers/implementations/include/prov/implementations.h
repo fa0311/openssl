@@ -12,6 +12,7 @@
 
 #include <openssl/core.h>
 #include <openssl/types.h>
+#include "internal/edinmu_algs.h"
 
 /* Digests */
 extern const OSSL_DISPATCH ossl_sha1_functions[];
@@ -887,5 +888,23 @@ extern const OSSL_DISPATCH ossl_SubjectPublicKeyInfo_der_to_ml_dsa_87_decoder_fu
 
 extern const OSSL_DISPATCH ossl_generic_skeymgmt_functions[];
 extern const OSSL_DISPATCH ossl_aes_skeymgmt_functions[];
+
+#ifndef OPENSSL_NO_EDINMU
+/* The edinmu EdDSA algorithms: see internal/edinmu_algs.h for the list */
+#define EDINMU_DECLARE(fn, alg, oid)                                                           \
+    extern const OSSL_DISPATCH ossl_##fn##_keymgmt_functions[];                                \
+    extern const OSSL_DISPATCH ossl_##fn##_signature_functions[];                              \
+    extern const OSSL_DISPATCH ossl_##fn##_to_EncryptedPrivateKeyInfo_der_encoder_functions[]; \
+    extern const OSSL_DISPATCH ossl_##fn##_to_EncryptedPrivateKeyInfo_pem_encoder_functions[]; \
+    extern const OSSL_DISPATCH ossl_##fn##_to_PrivateKeyInfo_der_encoder_functions[];          \
+    extern const OSSL_DISPATCH ossl_##fn##_to_PrivateKeyInfo_pem_encoder_functions[];          \
+    extern const OSSL_DISPATCH ossl_##fn##_to_SubjectPublicKeyInfo_der_encoder_functions[];    \
+    extern const OSSL_DISPATCH ossl_##fn##_to_SubjectPublicKeyInfo_pem_encoder_functions[];    \
+    extern const OSSL_DISPATCH ossl_##fn##_to_text_encoder_functions[];                        \
+    extern const OSSL_DISPATCH ossl_PrivateKeyInfo_der_to_##fn##_decoder_functions[];          \
+    extern const OSSL_DISPATCH ossl_SubjectPublicKeyInfo_der_to_##fn##_decoder_functions[];
+EDINMU_ALGS(EDINMU_DECLARE)
+#undef EDINMU_DECLARE
+#endif /* OPENSSL_NO_EDINMU */
 
 #endif /* !defined(OSSL_PROVIDERS_IMPLEMENTATIONS_INCLUDE_PROV_IMPLEMENTATIONS_H) */

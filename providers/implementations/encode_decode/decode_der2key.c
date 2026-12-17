@@ -35,6 +35,7 @@
 #include "crypto/rsa.h"
 #include "crypto/ml_dsa.h"
 #include "crypto/slh_dsa.h"
+#include "crypto/edinmu.h"
 #include "crypto/x509.h"
 #include "crypto/ml_kem.h"
 #include "openssl/obj_mac.h"
@@ -47,7 +48,7 @@
 #include "prov/lms_codecs.h"
 #include "providers/implementations/encode_decode/decode_der2key.inc"
 
-#ifndef OPENSSL_NO_SLH_DSA
+#if !defined(OPENSSL_NO_SLH_DSA) || !defined(OPENSSL_NO_EDINMU)
 typedef struct {
     ASN1_OBJECT *oid;
 } BARE_ALGOR;
@@ -65,7 +66,7 @@ ASN1_SEQUENCE(BARE_PUBKEY) = {
     ASN1_EMBED(BARE_PUBKEY, algor, BARE_ALGOR),
     ASN1_SIMPLE(BARE_PUBKEY, pubkey, ASN1_BIT_STRING)
 } static_ASN1_SEQUENCE_END(BARE_PUBKEY)
-#endif /* OPENSSL_NO_SLH_DSA */
+#endif /* !OPENSSL_NO_SLH_DSA || !OPENSSL_NO_EDINMU */
 
 struct der2key_ctx_st; /* Forward declaration */
 typedef int check_key_fn(void *, struct der2key_ctx_st *ctx);
@@ -915,6 +916,104 @@ err:
 
 /* ---------------------------------------------------------------------- */
 
+#ifndef OPENSSL_NO_EDINMU
+static void edinmu_free_key(void *key)
+{
+    ossl_edinmu_key_free(key);
+}
+
+static void *edinmu_d2i_PKCS8(const uint8_t **der, long der_len,
+    struct der2key_ctx_st *ctx)
+{
+    EDINMU_KEY *key = NULL, *ret = NULL;
+    OSSL_LIB_CTX *libctx = PROV_LIBCTX_OF(ctx->provctx);
+    PKCS8_PRIV_KEY_INFO *p8inf = NULL;
+    ASN1_OCTET_STRING *oct = NULL;
+    const unsigned char *p;
+    const X509_ALGOR *alg = NULL;
+    int plen, ptype;
+
+    if ((p8inf = d2i_PKCS8_PRIV_KEY_INFO(NULL, der, der_len)) == NULL
+        || !PKCS8_pkey_get0(NULL, &p, &plen, &alg, p8inf))
+        goto end;
+
+    /* Algorithm parameters must be absent. */
+    if ((X509_ALGOR_get0(NULL, &ptype, NULL, alg), ptype != V_ASN1_UNDEF)) {
+        ERR_raise_data(ERR_LIB_PROV, PROV_R_UNEXPECTED_KEY_PARAMETERS,
+            "unexpected parameters with a PKCS#8 %s private key",
+            ctx->desc->keytype_name);
+        goto end;
+    }
+    if (OBJ_obj2nid(alg->algorithm) != ctx->desc->evp_type)
+        goto end;
+
+    /* The private key is wrapped in an OCTET STRING, as RFC 8410 does */
+    if ((oct = d2i_ASN1_OCTET_STRING(NULL, &p, plen)) == NULL)
+        goto end;
+    if ((key = ossl_edinmu_key_new(libctx, ctx->propq,
+             ctx->desc->keytype_name))
+        == NULL)
+        goto end;
+    if (!ossl_edinmu_set_priv(key, ASN1_STRING_get0_data(oct),
+            ASN1_STRING_get_length(oct)))
+        goto end;
+    ret = key;
+end:
+    ASN1_OCTET_STRING_free(oct);
+    PKCS8_PRIV_KEY_INFO_free(p8inf);
+    if (ret == NULL)
+        ossl_edinmu_key_free(key);
+    return ret;
+}
+
+static void *edinmu_d2i_PUBKEY(const uint8_t **der, long der_len,
+    struct der2key_ctx_st *ctx)
+{
+    OSSL_LIB_CTX *libctx = PROV_LIBCTX_OF(ctx->provctx);
+    EDINMU_KEY *ret = NULL;
+    BARE_PUBKEY *spki = NULL;
+    const uint8_t *end = *der;
+    int ok = 0;
+
+    if ((spki = OPENSSL_zalloc(sizeof(*spki))) == NULL)
+        return NULL;
+
+    /* The spki storage is freed on error */
+    if (ASN1_item_d2i_ex((ASN1_VALUE **)&spki, &end, der_len,
+            ASN1_ITEM_rptr(BARE_PUBKEY), NULL, NULL)
+        == NULL)
+        return NULL;
+
+    /* Not ours, or not well formed: leave it to another decoder */
+    if ((spki->pubkey->flags & 0x7) != 0
+        || end != *der + der_len
+        || OBJ_cmp(OBJ_nid2obj(ctx->desc->evp_type), spki->algor.oid) != 0)
+        goto err;
+
+    ret = ossl_edinmu_key_new(libctx, ctx->propq, ctx->desc->keytype_name);
+    if (ret == NULL)
+        goto err;
+    if (!ossl_edinmu_set_pub(ret, spki->pubkey->data, spki->pubkey->length)) {
+        ERR_raise_data(ERR_LIB_PROV, PROV_R_BAD_ENCODING,
+            "failed to parse %s public key from the input data",
+            ctx->desc->keytype_name);
+        goto err;
+    }
+    ok = 1;
+err:
+    ASN1_OBJECT_free(spki->algor.oid);
+    ASN1_BIT_STRING_free(spki->pubkey);
+    OPENSSL_free(spki);
+    if (!ok) {
+        ossl_edinmu_key_free(ret);
+        ret = NULL;
+    }
+    return ret;
+}
+#endif /* OPENSSL_NO_EDINMU */
+
+/* ---------------------------------------------------------------------- */
+
 static void rsa_free_key(void *key)
 {
     RSA_free(key);
@@ -1372,3 +1471,10 @@ MAKE_DECODER("ML-DSA-87", ml_dsa_87, ml_dsa_87, SubjectPublicKeyInfo);
 #ifndef OPENSSL_NO_LMS
 MAKE_DECODER("LMS", lms, lms, SubjectPublicKeyInfo);
 #endif
+
+#ifndef OPENSSL_NO_EDINMU
+#define EDINMU_MAKE_DECODERS(fn, alg, oid)         \
+    MAKE_DECODER(alg, fn, edinmu, PrivateKeyInfo); \
+    MAKE_DECODER(alg, fn, edinmu, SubjectPublicKeyInfo);
+EDINMU_ALGS(EDINMU_MAKE_DECODERS)
+#endif /* OPENSSL_NO_EDINMU */

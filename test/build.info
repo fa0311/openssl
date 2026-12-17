@@ -336,7 +336,21 @@ IF[{- !$disabled{tests} -}]
     INCLUDE[slh_dsa_test]=../include ../apps/include
     DEPEND[slh_dsa_test]=../libcrypto libtestutil.a
   ENDIF
-  
+
+  IF[{- !$disabled{'edinmu'} -}]
+    PROGRAMS{noinst}=edinmu_test
+    SOURCE[edinmu_test]=edinmu_test.c
+    INCLUDE[edinmu_test]=../include ../apps/include
+    DEPEND[edinmu_test]=../libcrypto.a libtestutil.a
+
+    IF[{- !$disabled{tls1_3} && (!$disabled{ec} || !$disabled{dh}) -}]
+      PROGRAMS{noinst}=edinmu_tls_test
+      SOURCE[edinmu_tls_test]=edinmu_tls_test.c helpers/ssltestlib.c
+      INCLUDE[edinmu_tls_test]=../include ../apps/include ..
+      DEPEND[edinmu_tls_test]=../libcrypto ../libssl libtestutil.a
+    ENDIF
+  ENDIF
+
   IF[{- !$disabled{'deprecated-3.0'} -}]
     PROGRAMS{noinst}=igetest bftest casttest
 

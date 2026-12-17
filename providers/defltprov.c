@@ -442,6 +442,15 @@ static const OSSL_ALGORITHM deflt_rands[] = {
     { NULL, NULL, NULL }
 };
 
+#ifndef OPENSSL_NO_EDINMU
+#define EDINMU_SIGNATURE(fn, alg, oid)                                  \
+    { alg ":" oid, "provider=default", ossl_##fn##_signature_functions, \
+        "OpenSSL " alg " implementation" }
+#define EDINMU_KEYMGMT(fn, alg, oid)                                  \
+    { alg ":" oid, "provider=default", ossl_##fn##_keymgmt_functions, \
+        "OpenSSL " alg " implementation" }
+#endif
+
 static const OSSL_ALGORITHM deflt_signature[] = {
 #ifndef OPENSSL_NO_DSA
     { PROV_NAMES_DSA, "provider=default", ossl_dsa_signature_functions },
@@ -541,6 +550,9 @@ static const OSSL_ALGORITHM deflt_signature[] = {
     { PROV_NAMES_SLH_DSA_SHAKE_256F, "provider=default",
         ossl_slh_dsa_shake_256f_signature_functions, PROV_DESCS_SLH_DSA_SHAKE_256F },
 #endif /* OPENSSL_NO_SLH_DSA */
+#ifndef OPENSSL_NO_EDINMU
+    EDINMU_ALGS_LIST(EDINMU_SIGNATURE),
+#endif /* OPENSSL_NO_EDINMU */
     { NULL, NULL, NULL }
 };
 
@@ -699,6 +711,9 @@ static const OSSL_ALGORITHM deflt_keymgmt[] = {
     { PROV_NAMES_SLH_DSA_SHAKE_256F, "provider=default", ossl_slh_dsa_shake_256f_keymgmt_functions,
         PROV_DESCS_SLH_DSA_SHAKE_256F },
 #endif /* OPENSSL_NO_SLH_DSA */
+#ifndef OPENSSL_NO_EDINMU
+    EDINMU_ALGS_LIST(EDINMU_KEYMGMT),
+#endif /* OPENSSL_NO_EDINMU */
     { NULL, NULL, NULL }
 };
 
