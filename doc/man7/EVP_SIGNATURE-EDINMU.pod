@@ -1,0 +1,111 @@
+=pod
+
+=head1 NAME
+
+EVP_SIGNATURE-EDINMU,
+EVP_SIGNATURE-ED11451419194545
+- EVP_PKEY EdDSA signature support for the "inmu" curves
+
+=head1 DESCRIPTION
+
+The signature algorithms B<ED11451419194545>
+are implemented in OpenSSL's default provider.
+They sign with the keys of the same name, see L<EVP_PKEY-EDINMU(7)>, and that
+page also says why they must not be used for anything that matters.
+
+The scheme is EdDSA as RFC 8032 defines it, instantiated in the way
+B<Ed448> is: the hash function is SHAKE256 with an output of twice the size
+of a key, and every hash input starts with "SigEd" followed by the digits of
+the algorithm's name, an octet of zero, the length of the context string
+as one octet, and the context string.
+Signatures are deterministic. There is no prehash variant.
+
+When verifying, the second half of the signature must be a canonical scalar
+and the public key must be a point on the curve; the equation that is checked
+is the one without the cofactor, [S]B = R + [k]A.
+
+L<EVP_SIGNATURE_fetch(3)> can be used to explicitly fetch one of the
+algorithms which can then be used with L<EVP_PKEY_sign_message_init(3)>,
+L<EVP_PKEY_sign(3)>, L<EVP_PKEY_verify_message_init(3)>, and
+L<EVP_PKEY_verify(3)> to perform one-shot message signing or verification.
+The message is hashed twice, so it can not be supplied in pieces.
+
+=head2 EDINMU Signature Parameters
+
+The following parameter can be set for both signing and verification, by
+passing an OSSL_PARAM array to L<EVP_PKEY_sign_message_init(3)>,
+L<EVP_PKEY_verify_message_init(3)>, L<EVP_DigestSignInit_ex(3)> or
+L<EVP_DigestVerifyInit_ex(3)>:
+
+=over 4
+
+=item "context-string" (B<OSSL_SIGNATURE_PARAM_CONTEXT_STRING>) <octet string>
+
+A string of octets with length at most 255. By default it is the empty string.
+
+=back
+
+The following parameter can be retrieved with L<EVP_PKEY_CTX_get_params(3)>:
+
+=over 4
+
+=item "algorithm-id" (B<OSSL_SIGNATURE_PARAM_ALGORITHM_ID>) <octet string>
+
+The DER encoding of the AlgorithmIdentifier of the signature algorithm.
+
+=back
+
+=head1 NOTES
+
+EVP_DigestSignInit_ex(), EVP_DigestSign(), EVP_DigestVerifyInit_ex() and
+EVP_DigestVerify() may also be used, but the digest passed in I<mdname> must
+be NULL.
+
+In TLS the algorithms are available as signature algorithms of TLS 1.3 only,
+under the names and code points listed in L<EVP_PKEY-EDINMU(7)>.
+A curve whose security estimate is below what the security level in use
+demands is refused, see L<SSL_CTX_set_security_level(3)>.
+
+=head1 EXAMPLES
+
+To sign a message using an EVP_PKEY structure:
+
+    void do_sign(EVP_PKEY *pkey, unsigned char *msg, size_t msg_len)
+    {
+        size_t sig_len;
+        unsigned char *sig = NULL;
+        EVP_MD_CTX *md_ctx = EVP_MD_CTX_new();
+
+        EVP_DigestSignInit_ex(md_ctx, NULL, NULL, NULL, NULL, pkey, NULL);
+        /* Calculate the required size for the signature by passing a NULL buffer. */
+        EVP_DigestSign(md_ctx, NULL, &sig_len, msg, msg_len);
+        sig = OPENSSL_zalloc(sig_len);
+        EVP_DigestSign(md_ctx, sig, &sig_len, msg, msg_len);
+        ...
+        OPENSSL_free(sig);
+        EVP_MD_CTX_free(md_ctx);
+    }
+
+=head1 SEE ALSO
+
+L<EVP_PKEY-EDINMU(7)>,
+L<provider-signature(7)>,
+L<EVP_DigestSignInit(3)>,
+L<EVP_DigestVerifyInit(3)>,
+L<EVP_PKEY_sign(3)>,
+L<EVP_PKEY_verify(3)>
+
+=head1 HISTORY
+
+This functionality was added in OpenSSL 4.1.
+
+=head1 COPYRIGHT
+
+Copyright 2026 The OpenSSL Project Authors. All Rights Reserved.
+
+Licensed under the Apache License 2.0 (the "License").  You may not use
+this file except in compliance with the License.  You can obtain a copy
+in the file LICENSE in the source distribution or at
+L<https://www.openssl.org/source/license.html>.
+
+=cut

@@ -131,6 +131,14 @@ DECODER("LMS", xdr, lms, yes, "XDRtoLMS"),
 DECODER_w_structure("LMS", der, SubjectPublicKeyInfo, lms, yes, "SPKItoLMS-DER"),
 #endif
 
+#ifndef OPENSSL_NO_EDINMU
+#define EDINMU_DECODERS(fn, alg, oid)                                               \
+    DECODER_w_structure(alg, der, PrivateKeyInfo, fn, no, "PKIto" alg),             \
+    DECODER_w_structure(alg, der, SubjectPublicKeyInfo, fn, no, "SPKIto" alg),
+EDINMU_ALGS(EDINMU_DECODERS)
+#undef EDINMU_DECODERS
+#endif /* OPENSSL_NO_EDINMU */
+
 /*
  * A decoder that takes a SubjectPublicKeyInfo and figures out the types of key
  * that it contains. The output is the same SubjectPublicKeyInfo.

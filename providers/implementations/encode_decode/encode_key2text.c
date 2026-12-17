@@ -27,6 +27,7 @@
 #include "crypto/rsa.h" /* RSA_PSS_PARAMS_30, etc... */
 #include "crypto/ml_dsa.h"
 #include "crypto/slh_dsa.h"
+#include "crypto/edinmu.h"
 #include "prov/bio.h"
 #include "prov/implementations.h"
 #include "internal/encoder.h"
@@ -457,6 +458,13 @@ static int slh_dsa_to_text(BIO *out, const void *key, int selection)
 }
 #endif /* OPENSSL_NO_SLH_DSA */
 
+#ifndef OPENSSL_NO_EDINMU
+static int edinmu_to_text(BIO *out, const void *key, int selection)
+{
+    return ossl_edinmu_key_to_text(out, (const EDINMU_KEY *)key, selection);
+}
+#endif /* OPENSSL_NO_EDINMU */
+
 static int rsa_to_text(BIO *out, const void *key, int selection)
 {
     const RSA *rsa = key;
@@ -756,3 +764,8 @@ MAKE_TEXT_ENCODER(slh_dsa_shake_256f, slh_dsa);
 #ifndef OPENSSL_NO_LMS
 MAKE_TEXT_ENCODER(lms, lms);
 #endif
+
+#ifndef OPENSSL_NO_EDINMU
+#define EDINMU_MAKE_TEXT_ENCODER(fn, alg, oid) MAKE_TEXT_ENCODER(fn, edinmu);
+EDINMU_ALGS(EDINMU_MAKE_TEXT_ENCODER)
+#endif /* OPENSSL_NO_EDINMU */

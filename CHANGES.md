@@ -31,6 +31,27 @@ OpenSSL Releases
 OpenSSL 4.1
 -----------
 
+### Changes between 4.1.1 and 4.1.1+inmu [xx XXX xxxx]
+
+ * Added the EDINMU family of signature algorithms to the default provider:
+   EdDSA, built as RFC 8032 builds Ed448, over Edwards curves whose field
+   primes are named after numbers of the "inmu" meme. They can be used for
+   keys, signatures, certificates and, with code points from the private use
+   range, TLS 1.3 handshakes. The implementation is not constant time and the
+   curves have not been reviewed by anyone: this is a toy that must not be
+   used to protect anything. See EVP_PKEY-EDINMU(7) and
+   EVP_SIGNATURE-EDINMU(7). The `no-edinmu` configuration option removes them.
+
+   *fa0311*
+
+ * `openssl req` now generates a key of an EDINMU type instead of an RSA key
+   when it has to generate a key and neither `-newkey` nor the configuration
+   file say which kind. The `default_bits` setting only applies to RSA keys,
+   so it is ignored in that case. Builds configured with `no-edinmu` keep
+   generating RSA keys.
+
+   *fa0311*
+
 ### Changes between 4.1.0 and 4.1.1 [1 Dec 2026]
 
  * Fixed ECH server name verification bypass after `HelloRetryRequest`.

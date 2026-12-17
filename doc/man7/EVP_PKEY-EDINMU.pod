@@ -1,0 +1,161 @@
+=pod
+
+=head1 NAME
+
+EVP_PKEY-EDINMU,
+EVP_KEYMGMT-EDINMU,
+EVP_PKEY-ED11451419194545,
+EVP_KEYMGMT-ED11451419194545
+- EVP_PKEY keytype and algorithm support for EdDSA over the "inmu" curves
+
+=head1 DESCRIPTION
+
+The key types B<ED11451419194545>
+are implemented in OpenSSL's default provider.
+Each of them is EdDSA over an Edwards curve of its own, and is used with the
+signature algorithm of the same name, see L<EVP_SIGNATURE-EDINMU(7)>.
+A build that was configured with B<no-edinmu> has none of them.
+
+The curves are x^2 + y^2 = 1 + d x^2 y^2 over a prime field.
+A key type is named after its prime in the way B<ED25519> is named after
+2^255 - 19: the exponent, followed by the digits of the number that is added
+to or subtracted from the power of two. The names read as numbers from the
+"inmu" meme, which is all there is to the choice of the primes.
+For every prime, d is the non-square of smallest absolute value for which
+the curve and its quadratic twist both have four or eight times a prime
+number of points, so there is nothing to choose once the prime is fixed.
+All of this can be recomputed with the scripts in F<util/edinmu> of the
+source distribution.
+
+ ED11451419194545
+   prime        2^114 + 51419194545
+   d            -11458
+   cofactor     4 (twist: 8)
+   key          15 octets
+   signature    30 octets
+   security     about 56 bits
+   OID          2.25.114514.1
+   TLS          ed11451419194545 (0xff01)
+
+A private key is a string of random octets and a public key is the encoding
+of a point, both of the size given above; they are expanded and encoded as
+RFC 8032 does it for B<ED448>.
+In PKCS#8 and SubjectPublicKeyInfo structures the keys are laid out as RFC
+8410 lays out B<ED448> keys, with the object identifiers given above.
+
+=head2 Security considerations
+
+These algorithms are a toy. Do not protect anything of value with them.
+
+=over 4
+
+=item *
+
+The implementation is written on top of B<BIGNUM> and is not constant time.
+An attacker who can measure the time that signing takes may learn the
+private key.
+
+=item *
+
+The security of a curve is limited by the size of its prime: the estimates
+above are half the bits of the group order. The smaller curves can be broken
+with modest or no effort.
+
+=item *
+
+Nobody has reviewed the curves, and nothing other than this implementation
+understands them.
+
+=item *
+
+The object identifiers are self-assigned under the arc 2.25.114514, and the TLS
+code points are taken from the range that RFC 8446 reserves for private use.
+Neither is registered anywhere.
+
+=back
+
+=head2 Common EDINMU parameters
+
+In addition to the common parameters that all keytypes should support (see
+L<provider-keymgmt(7)/Common Information Parameters>), the implementation of
+these key types support the following.
+
+The following parameters are gettable using EVP_PKEY_get_octet_string_param(),
+and settable when using EVP_PKEY_fromdata().
+
+=over 4
+
+=item "pub" (B<OSSL_PKEY_PARAM_PUB_KEY>) <octet string>
+
+The public key. An octet string that is not the encoding of a point on the
+curve is refused.
+
+=item "priv" (B<OSSL_PKEY_PARAM_PRIV_KEY>) <octet string>
+
+The private key. If the public key is given as well, it must be the one that
+belongs to the private key.
+
+=item "mandatory-digest" (B<OSSL_PKEY_PARAM_MANDATORY_DIGEST>) <UTF8 string>
+
+The empty string, signifying that no digest may be specified.
+
+=back
+
+=head2 Keygen Parameters
+
+=over 4
+
+=item "properties" (B<OSSL_PKEY_PARAM_PROPERTIES>) <utf8_string>
+
+Sets properties to be used when fetching the SHAKE256 implementation that
+the key uses.
+
+=back
+
+=head1 CONFORMING TO
+
+Nothing. The construction follows RFC 8032, but the curves are not part of
+any standard.
+
+=head1 EXAMPLES
+
+A key can be generated like this:
+
+    pkey = EVP_PKEY_Q_keygen(NULL, NULL, "ED11451419194545");
+
+or on the command line:
+
+    openssl genpkey -algorithm ED11451419194545 -out key.pem
+
+L<openssl-req(1)> generates a B<ED11451419194545> key when it has to generate
+a key and is not told which kind.
+
+The key pair components can be extracted from a key by calling:
+
+    uint8_t priv[15], pub[15];
+    size_t priv_len, pub_len;
+
+    EVP_PKEY_get_octet_string_param(pkey, OSSL_PKEY_PARAM_PRIV_KEY,
+                                    priv, sizeof(priv), &priv_len);
+    EVP_PKEY_get_octet_string_param(pkey, OSSL_PKEY_PARAM_PUB_KEY,
+                                    pub, sizeof(pub), &pub_len);
+
+=head1 SEE ALSO
+
+L<EVP_KEYMGMT(3)>, L<EVP_PKEY(3)>, L<provider-keymgmt(7)>,
+L<EVP_SIGNATURE-EDINMU(7)>, L<EVP_SIGNATURE-ED25519(7)>
+
+=head1 HISTORY
+
+This functionality was added in OpenSSL 4.1.
+
+=head1 COPYRIGHT
+
+Copyright 2026 The OpenSSL Project Authors. All Rights Reserved.
+
+Licensed under the Apache License 2.0 (the "License").  You may not use
+this file except in compliance with the License.  You can obtain a copy
+in the file LICENSE in the source distribution or at
+L<https://www.openssl.org/source/license.html>.
+
+=cut

@@ -89,3 +89,6 @@ dhSinglePass_cofactorDH_sha384kdf_scheme	sha384	dh_cofactor_kdf
 dhSinglePass_cofactorDH_sha512kdf_scheme	sha512	dh_cofactor_kdf
 
 SM2_with_SM3		sm3	sm2
+# edinmu (begin)
+ED11451419194545 undef ED11451419194545
+# edinmu (end)

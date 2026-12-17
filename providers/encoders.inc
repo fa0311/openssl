@@ -430,3 +430,17 @@ ENCODER_w_structure("EC", ec, yes, pem, X9_62),
 ENCODER_w_structure("LMS", lms, yes, der, SubjectPublicKeyInfo),
 ENCODER_w_structure("LMS", lms, yes, pem, SubjectPublicKeyInfo),
 #endif /* OPENSSL_NO_LMS */
+
+#ifndef OPENSSL_NO_EDINMU
+/* The edinmu EdDSA algorithms only have PKCS#8 / SubjectPublicKeyInfo forms */
+#define EDINMU_ENCODERS(fn, alg, oid)                                     \
+    ENCODER_TEXT(alg, fn, no),                                            \
+    ENCODER_w_structure(alg, fn, no, der, EncryptedPrivateKeyInfo),       \
+    ENCODER_w_structure(alg, fn, no, pem, EncryptedPrivateKeyInfo),       \
+    ENCODER_w_structure(alg, fn, no, der, PrivateKeyInfo),                \
+    ENCODER_w_structure(alg, fn, no, pem, PrivateKeyInfo),                \
+    ENCODER_w_structure(alg, fn, no, der, SubjectPublicKeyInfo),          \
+    ENCODER_w_structure(alg, fn, no, pem, SubjectPublicKeyInfo),
+EDINMU_ALGS(EDINMU_ENCODERS)
+#undef EDINMU_ENCODERS
+#endif /* OPENSSL_NO_EDINMU */

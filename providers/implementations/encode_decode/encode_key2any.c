@@ -34,6 +34,7 @@
 #include "crypto/rsa.h"
 #include "crypto/ml_dsa.h"
 #include "crypto/slh_dsa.h"
+#include "crypto/edinmu.h"
 #include "prov/implementations.h"
 #include "prov/bio.h"
 #include "prov/provider_ctx.h"
@@ -1110,6 +1111,59 @@ static int slh_dsa_pki_priv_to_der(const void *vkey, unsigned char **pder,
 #define slh_dsa_shake_256f_pem_type "SLH-DSA-SHAKE-256f"
 #endif /* OPENSSL_NO_SLH_DSA */
 
+/* ---------------------------------------------------------------------- */
+
+#ifndef OPENSSL_NO_EDINMU
+#define prepare_edinmu_params NULL
+
+static int edinmu_spki_pub_to_der(const void *vkey, unsigned char **pder,
+    ossl_unused void *ctx)
+{
+    const EDINMU_KEY *key = vkey;
+    unsigned char *keyblob;
+
+    if (key == NULL || ossl_edinmu_key_get_pub(key) == NULL) {
+        ERR_raise(ERR_LIB_PROV, ERR_R_PASSED_NULL_PARAMETER);
+        return 0;
+    }
+    keyblob = OPENSSL_memdup(ossl_edinmu_key_get_pub(key),
+        ossl_edinmu_key_get_len(key));
+    if (keyblob == NULL)
+        return 0;
+
+    *pder = keyblob;
+    return (int)ossl_edinmu_key_get_len(key);
+}
+
+/* The private key is wrapped in an OCTET STRING, as RFC 8410 does */
+static int edinmu_pki_priv_to_der(const void *vkey, unsigned char **pder,
+    ossl_unused void *ctx)
+{
+    const EDINMU_KEY *key = vkey;
+    ASN1_OCTET_STRING oct;
+    int keybloblen;
+
+    if (key == NULL || ossl_edinmu_key_get_priv(key) == NULL) {
+        ERR_raise(ERR_LIB_PROV, ERR_R_PASSED_NULL_PARAMETER);
+        return 0;
+    }
+
+    oct.data = (unsigned char *)ossl_edinmu_key_get_priv(key);
+    oct.length = (int)ossl_edinmu_key_get_len(key);
+    oct.flags = 0;
+
+    keybloblen = i2d_ASN1_OCTET_STRING(&oct, pder);
+    if (keybloblen < 0) {
+        ERR_raise(ERR_LIB_PROV, ERR_R_ASN1_LIB);
+        return 0;
+    }
+    return keybloblen;
+}
+
+#define edinmu_epki_priv_to_der edinmu_pki_priv_to_der
+#define edinmu_check_key_type NULL
+#endif /* OPENSSL_NO_EDINMU */
+
 #ifndef OPENSSL_NO_LMS
 static int lms_spki_pub_to_der(const void *vkey, unsigned char **pder,
     ossl_unused void *ctx)
@@ -1789,3 +1843,14 @@ MAKE_ENCODER(ml_dsa_87, ml_dsa, SubjectPublicKeyInfo, pem);
 MAKE_ENCODER(lms, lms, SubjectPublicKeyInfo, der);
 MAKE_ENCODER(lms, lms, SubjectPublicKeyInfo, pem);
 #endif
+
+#ifndef OPENSSL_NO_EDINMU
+#define EDINMU_MAKE_ENCODERS(fn, alg, oid)                  \
+    MAKE_ENCODER(fn, edinmu, EncryptedPrivateKeyInfo, der); \
+    MAKE_ENCODER(fn, edinmu, EncryptedPrivateKeyInfo, pem); \
+    MAKE_ENCODER(fn, edinmu, PrivateKeyInfo, der);          \
+    MAKE_ENCODER(fn, edinmu, PrivateKeyInfo, pem);          \
+    MAKE_ENCODER(fn, edinmu, SubjectPublicKeyInfo, der);    \
+    MAKE_ENCODER(fn, edinmu, SubjectPublicKeyInfo, pem);
+EDINMU_ALGS(EDINMU_MAKE_ENCODERS)
+#endif /* OPENSSL_NO_EDINMU */

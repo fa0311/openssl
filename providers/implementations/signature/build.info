@@ -48,3 +48,8 @@ ENDIF
 IF[{- !$disabled{'slh-dsa'} -}]
   SOURCE[$SLH_DSA_GOAL]=slh_dsa_sig.c
 ENDIF
+
+IF[{- !$disabled{'edinmu'} -}]
+  SOURCE[../../libdefault.a]=edinmu_sig.c
+  DEPEND[edinmu_sig.o]=../../common/include/prov/der_edinmu.h
+ENDIF

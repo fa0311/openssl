@@ -69,3 +69,7 @@ ENDIF
 IF[{- !$disabled{'slh-dsa'} -}]
   SOURCE[$SLH_DSA_GOAL]=slh_dsa_kmgmt.c
 ENDIF
+
+IF[{- !$disabled{'edinmu'} -}]
+  SOURCE[../../libdefault.a]=edinmu_kmgmt.c
+ENDIF
