@@ -5,7 +5,7 @@ This is an unofficial fork of [OpenSSL](https://github.com/openssl/openssl)
 that adds EdDSA over a few Edwards curves of its own. The OpenSSL Project
 has nothing to do with it.
 
-**It is a toy.** Do not protect anything of value with it:
+**It is experimental.** Know its limits before you rely on it:
 
  - The implementation is written on top of `BIGNUM` and is not constant
    time. Whoever can measure how long signing takes may learn the private key.

@@ -101,8 +101,8 @@ jobs:
             echo "OpenSSL with the EDINMU signature algorithms: EdDSA over Edwards curves"
             echo "whose primes are named after numbers of the \"inmu\" meme."
             echo
-            echo "**This is a toy. The implementation is not constant time and nobody has"
-            echo "reviewed the curves. Do not protect anything of value with it.**"
+            echo "**This is experimental: the implementation is not constant time and nobody"
+            echo "has reviewed the curves yet.**"
             echo
             echo "The archives unpack to \`openssl-inmu\`, which is meant to live at"
             echo "\`$PREFIX\`:"

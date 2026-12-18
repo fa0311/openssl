@@ -19,8 +19,8 @@
  * context string).
  *
  * The arithmetic is written on top of BIGNUM and is NOT constant time, and
- * several of the curves are far too small to be secure.
- * This is a toy: do not protect anything of value with it.
+ * a curve is only as strong as its prime is large: see the security bits of
+ * each one.
  */
 
 #ifndef OSSL_CRYPTO_EDINMU_H

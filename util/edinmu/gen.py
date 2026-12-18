@@ -263,7 +263,7 @@ def gen_objects(curves):
     body += "".join(f'edinmu {c["id"]} : {c["alg"]}\n' for c in curves)
     replace_block(
         "crypto/objects/objects.txt",
-        "# edinmu: toy EdDSA curves, self-assigned under the UUID arc 2.25 (begin)",
+        "# edinmu: experimental EdDSA curves, self-assigned under the UUID arc 2.25 (begin)",
         "# edinmu (end)",
         body,
     )
@@ -457,7 +457,7 @@ In PKCS#8 and SubjectPublicKeyInfo structures the keys are laid out as RFC
 
 =head2 Security considerations
 
-These algorithms are a toy. Do not protect anything of value with them.
+These algorithms are experimental. Their limits are:
 
 =over 4
 
