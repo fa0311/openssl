@@ -28,7 +28,8 @@ rewrites, relative to the top of the source tree:
 the marked blocks of
 
     crypto/objects/objects.txt, obj_mac.num and obj_xref.txt
-    test/recipes/90-test_sslapi_data/ssltraceref.txt and ssltraceref-zlib.txt
+    ssltraceref.txt and ssltraceref-zlib.txt in test/recipes/90-test_sslapi_data
+    and test/recipes/75-test_quicapi_data
     README-INMU.md
 
 and the name of the default algorithm in apps/req.c and its manual page.
@@ -709,11 +710,13 @@ def gen_readme(curves):
 
 def gen_trace(curves):
     """The signature algorithms that a ClientHello offers, in the traces
-    that sslapitest compares with what it sees. At the default security
+    that sslapitest and quicapitest compare with what they see. At the default security
     level, 2, a curve below 112 bits of security is not offered."""
     curves = [c for c in curves if c["secbits"] >= 112]
-    for name in ("ssltraceref.txt", "ssltraceref-zlib.txt"):
-        full = os.path.join(TOP, "test/recipes/90-test_sslapi_data", name)
+    for name in [os.path.join("test/recipes", data, ref)
+                 for data in ("90-test_sslapi_data", "75-test_quicapi_data")
+                 for ref in ("ssltraceref.txt", "ssltraceref-zlib.txt")]:
+        full = os.path.join(TOP, name)
         with open(full) as f:
             lines = [line for line in f
                      if not re.fullmatch(r" +ed\d+ \(0xff[0-9a-f]{2}\)\n", line)]
