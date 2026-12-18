@@ -70,6 +70,7 @@ Header:
           sm2sig_sm3 (0x0708)
           ed36411451481019194545 (0xff02)
           ed364810810893 (0xff03)
+          ed45458101145144545 (0xff04)
         extension_type=supported_versions(43), length=3
           TLS 1.3 (772)
         extension_type=psk_key_exchange_modes(45), length=2

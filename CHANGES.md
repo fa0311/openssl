@@ -33,6 +33,15 @@ OpenSSL 4.1
 
 ### Changes between 4.1.1 and 4.1.1+inmu [xx XXX xxxx]
 
+ * Added ED45458101145144545 to the EDINMU family (inmu.3): the curve with
+   d = -126749 over the prime 2^454 - 58101145144545. It offers about 226 bits
+   of security with 57-octet keys and 114-octet signatures, the sizes of
+   Ed448, and is offered in TLS 1.3 handshakes at the default security level.
+   ED36411451481019194545 remains the kind of key that `openssl req`
+   generates by default.
+
+   *fa0311*
+
  * Added two curves to the EDINMU family (inmu.2): ED36411451481019194545,
    with d = -127737 over the prime 2^364 - 11451481019194545, and
    ED364810810893, with d = -21481 over the prime 2^364 - 810810893. Both

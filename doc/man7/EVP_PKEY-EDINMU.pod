@@ -7,14 +7,16 @@ EVP_KEYMGMT-EDINMU,
 EVP_PKEY-ED11451419194545,
 EVP_PKEY-ED36411451481019194545,
 EVP_PKEY-ED364810810893,
+EVP_PKEY-ED45458101145144545,
 EVP_KEYMGMT-ED11451419194545,
 EVP_KEYMGMT-ED36411451481019194545,
-EVP_KEYMGMT-ED364810810893
+EVP_KEYMGMT-ED364810810893,
+EVP_KEYMGMT-ED45458101145144545
 - EVP_PKEY keytype and algorithm support for EdDSA over the "inmu" curves
 
 =head1 DESCRIPTION
 
-The key types B<ED11451419194545>, B<ED36411451481019194545> and B<ED364810810893>
+The key types B<ED11451419194545>, B<ED36411451481019194545>, B<ED364810810893> and B<ED45458101145144545>
 are implemented in OpenSSL's default provider.
 Each of them is EdDSA over an Edwards curve of its own, and is used with the
 signature algorithm of the same name, see L<EVP_SIGNATURE-EDINMU(7)>.
@@ -60,6 +62,16 @@ source distribution.
    security     about 181 bits
    OID          2.25.114514.3
    TLS          ed364810810893 (0xff03)
+
+ ED45458101145144545
+   prime        2^454 - 58101145144545
+   d            -126749
+   cofactor     4 (twist: 4)
+   key          57 octets
+   signature    114 octets
+   security     about 226 bits
+   OID          2.25.114514.4
+   TLS          ed45458101145144545 (0xff04)
 
 A private key is a string of random octets and a public key is the encoding
 of a point, both of the size given above; they are expanded and encoded as
