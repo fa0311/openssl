@@ -170,7 +170,7 @@ in the configuration file and any requested extensions.
 If the B<-key> option is not given it will generate a new private key
 using information specified in the configuration file or given with
 the B<-newkey> and B<-pkeyopt> options,
-else by default an ED11451419194545 key.
+else by default an ED36411451481019194545 key.
 If OpenSSL was configured with B<no-edinmu> the default is an RSA key with
 2048 bits length.
 

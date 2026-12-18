@@ -2072,4 +2072,6 @@ nistKems 3 : id-alg-ml-kem-1024 : ML-KEM-1024
 # edinmu: experimental EdDSA curves, self-assigned under the UUID arc 2.25 (begin)
 !Alias edinmu 2 25 114514
 edinmu 1 : ED11451419194545
+edinmu 2 : ED36411451481019194545
+edinmu 3 : ED364810810893
 # edinmu (end)
