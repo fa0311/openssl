@@ -4,12 +4,13 @@
 
 EVP_SIGNATURE-EDINMU,
 EVP_SIGNATURE-ED11451419194545,
-EVP_SIGNATURE-ED36411451481019194545
+EVP_SIGNATURE-ED36411451481019194545,
+EVP_SIGNATURE-ED364810810893
 - EVP_PKEY EdDSA signature support for the "inmu" curves
 
 =head1 DESCRIPTION
 
-The signature algorithms B<ED11451419194545> and B<ED36411451481019194545>
+The signature algorithms B<ED11451419194545>, B<ED36411451481019194545> and B<ED364810810893>
 are implemented in OpenSSL's default provider.
 They sign with the keys of the same name, see L<EVP_PKEY-EDINMU(7)>, and that
 page also says why they must not be used for anything that matters.

@@ -19,13 +19,15 @@
  * X(function name stem, algorithm name, OID)
  * EDINMU_ALGS() is for definitions and EDINMU_ALGS_LIST() for initializers.
  */
-#define EDINMU_ALGS(X)                                       \
-    X(ed11451419194545, "ED11451419194545", "2.25.114514.1") \
-    X(ed36411451481019194545, "ED36411451481019194545", "2.25.114514.2")
+#define EDINMU_ALGS(X)                                                   \
+    X(ed11451419194545, "ED11451419194545", "2.25.114514.1")             \
+    X(ed36411451481019194545, "ED36411451481019194545", "2.25.114514.2") \
+    X(ed364810810893, "ED364810810893", "2.25.114514.3")
 
-#define EDINMU_ALGS_LIST(X)                                   \
-    X(ed11451419194545, "ED11451419194545", "2.25.114514.1"), \
-        X(ed36411451481019194545, "ED36411451481019194545", "2.25.114514.2")
+#define EDINMU_ALGS_LIST(X)                                                   \
+    X(ed11451419194545, "ED11451419194545", "2.25.114514.1"),                 \
+        X(ed36411451481019194545, "ED36411451481019194545", "2.25.114514.2"), \
+        X(ed364810810893, "ED364810810893", "2.25.114514.3")
 
 /*
  * X(index, TLS name, algorithm name, OID, code point, bits of security)
@@ -33,13 +35,15 @@
  * The code points are taken from the range that RFC 8446 leaves for private
  * use: only this implementation understands them.
  */
-#define EDINMU_TLS_SIGALGS(X)                                                 \
-    X(0, "ed11451419194545", "ED11451419194545", "2.25.114514.1", 0xff01, 56) \
-    X(1, "ed36411451481019194545", "ED36411451481019194545", "2.25.114514.2", 0xff02, 181)
+#define EDINMU_TLS_SIGALGS(X)                                                              \
+    X(0, "ed11451419194545", "ED11451419194545", "2.25.114514.1", 0xff01, 56)              \
+    X(1, "ed36411451481019194545", "ED36411451481019194545", "2.25.114514.2", 0xff02, 181) \
+    X(2, "ed364810810893", "ED364810810893", "2.25.114514.3", 0xff03, 181)
 
-#define EDINMU_TLS_SIGALGS_LIST(X)                                             \
-    X(0, "ed11451419194545", "ED11451419194545", "2.25.114514.1", 0xff01, 56), \
-        X(1, "ed36411451481019194545", "ED36411451481019194545", "2.25.114514.2", 0xff02, 181)
+#define EDINMU_TLS_SIGALGS_LIST(X)                                                              \
+    X(0, "ed11451419194545", "ED11451419194545", "2.25.114514.1", 0xff01, 56),                  \
+        X(1, "ed36411451481019194545", "ED36411451481019194545", "2.25.114514.2", 0xff02, 181), \
+        X(2, "ed364810810893", "ED364810810893", "2.25.114514.3", 0xff03, 181)
 
 /* What the encoder and decoder macros look up for each key type */
 #define ed11451419194545_evp_type NID_ED11451419194545
@@ -65,5 +69,17 @@
 #define ed36411451481019194545_free edinmu_free_key
 #define ed36411451481019194545_check NULL
 #define ed36411451481019194545_adjust NULL
+
+#define ed364810810893_evp_type NID_ED364810810893
+#define ed364810810893_pem_type "ED364810810893"
+#define ed364810810893_input_type "ED364810810893"
+#define ed364810810893_d2i_private_key NULL
+#define ed364810810893_d2i_public_key NULL
+#define ed364810810893_d2i_key_params NULL
+#define ed364810810893_d2i_PKCS8 edinmu_d2i_PKCS8
+#define ed364810810893_d2i_PUBKEY edinmu_d2i_PUBKEY
+#define ed364810810893_free edinmu_free_key
+#define ed364810810893_check NULL
+#define ed364810810893_adjust NULL
 
 #endif

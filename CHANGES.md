@@ -33,11 +33,13 @@ OpenSSL 4.1
 
 ### Changes between 4.1.1 and 4.1.1+inmu [xx XXX xxxx]
 
- * Added ED36411451481019194545, EdDSA over the Edwards curve with d = -127737
-   over the prime 2^364 - 11451481019194545, to the EDINMU family (inmu.2).
-   With about 181 bits of security it replaces ED11451419194545 as the kind
-   of key that `openssl req` generates by default, and it is offered in TLS 1.3
-   handshakes at the default security level.
+ * Added two curves to the EDINMU family (inmu.2): ED36411451481019194545,
+   with d = -127737 over the prime 2^364 - 11451481019194545, and
+   ED364810810893, with d = -21481 over the prime 2^364 - 810810893. Both
+   offer about 181 bits of security and are offered in TLS 1.3 handshakes at
+   the default security level. ED36411451481019194545 replaces
+   ED11451419194545 as the kind of key that `openssl req` generates by
+   default.
 
    *fa0311*
 
