@@ -45,7 +45,7 @@ In PKCS#8 and SubjectPublicKeyInfo structures the keys are laid out as RFC
 
 =head2 Security considerations
 
-These algorithms are a toy. Do not protect anything of value with them.
+These algorithms are experimental. Their limits are:
 
 =over 4
 

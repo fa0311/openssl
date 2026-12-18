@@ -38,8 +38,7 @@ OpenSSL 4.1
    primes are named after numbers of the "inmu" meme. They can be used for
    keys, signatures, certificates and, with code points from the private use
    range, TLS 1.3 handshakes. The implementation is not constant time and the
-   curves have not been reviewed by anyone: this is a toy that must not be
-   used to protect anything. See EVP_PKEY-EDINMU(7) and
+   curves have not been reviewed by anyone yet. See EVP_PKEY-EDINMU(7) and
    EVP_SIGNATURE-EDINMU(7). The `no-edinmu` configuration option removes them.
 
    *fa0311*
