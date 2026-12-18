@@ -30,6 +30,7 @@ the marked blocks of
     crypto/objects/objects.txt, obj_mac.num and obj_xref.txt
     ssltraceref.txt and ssltraceref-zlib.txt in test/recipes/90-test_sslapi_data
     and test/recipes/75-test_quicapi_data
+    test/recipes/95-test_external_tlsfuzzer_data/cert.json.in
     README-INMU.md
 
 and the name of the default algorithm in apps/req.c and its manual page.
@@ -43,6 +44,7 @@ import hashlib
 import json
 import os
 import re
+import sys
 
 import ref
 
@@ -732,6 +734,24 @@ def gen_trace(curves):
             f.writelines(out)
 
 
+def gen_tlsfuzzer(curves):
+    """The signature algorithms that tlsfuzzer expects in a
+    CertificateRequest: the same ones that a ClientHello offers. It takes
+    them as the two octets of the code point."""
+    full = os.path.join(
+        TOP, "test/recipes/95-test_external_tlsfuzzer_data/cert.json.in")
+    ours = "".join(f' {(TLS_FIRST_CODE_POINT + c["id"]) >> 8}'
+                   f'+{(TLS_FIRST_CODE_POINT + c["id"]) & 0xff}'
+                   for c in curves if c["secbits"] >= 112)
+    with open(full) as f:
+        text = f.read()
+    text, n = re.subn(r'( 7\+8)(?: 255\+\d+)*"', r"\1" + ours + '"', text)
+    if n == 0:
+        sys.exit("cert.json.in: no list of signature algorithms found")
+    with open(full, "w") as f:
+        f.write(text)
+
+
 def main():
     curves = load()
     gen_params(curves)
@@ -743,6 +763,7 @@ def main():
     gen_default(curves)
     gen_readme(curves)
     gen_trace(curves)
+    gen_tlsfuzzer(curves)
     for c in curves:
         print(f'{c["alg"]}: {c["p_text"]}, d = {c["d"]}, '
               f'{c["keylen"]}-octet keys, ~{c["secbits"]}-bit security')
