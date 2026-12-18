@@ -5,12 +5,14 @@
 EVP_PKEY-EDINMU,
 EVP_KEYMGMT-EDINMU,
 EVP_PKEY-ED11451419194545,
-EVP_KEYMGMT-ED11451419194545
+EVP_PKEY-ED36411451481019194545,
+EVP_KEYMGMT-ED11451419194545,
+EVP_KEYMGMT-ED36411451481019194545
 - EVP_PKEY keytype and algorithm support for EdDSA over the "inmu" curves
 
 =head1 DESCRIPTION
 
-The key types B<ED11451419194545>
+The key types B<ED11451419194545> and B<ED36411451481019194545>
 are implemented in OpenSSL's default provider.
 Each of them is EdDSA over an Edwards curve of its own, and is used with the
 signature algorithm of the same name, see L<EVP_SIGNATURE-EDINMU(7)>.
@@ -36,6 +38,16 @@ source distribution.
    security     about 56 bits
    OID          2.25.114514.1
    TLS          ed11451419194545 (0xff01)
+
+ ED36411451481019194545
+   prime        2^364 - 11451481019194545
+   d            -127737
+   cofactor     4 (twist: 4)
+   key          46 octets
+   signature    92 octets
+   security     about 181 bits
+   OID          2.25.114514.2
+   TLS          ed36411451481019194545 (0xff02)
 
 A private key is a string of random octets and a public key is the encoding
 of a point, both of the size given above; they are expanded and encoded as
@@ -121,18 +133,18 @@ any standard.
 
 A key can be generated like this:
 
-    pkey = EVP_PKEY_Q_keygen(NULL, NULL, "ED11451419194545");
+    pkey = EVP_PKEY_Q_keygen(NULL, NULL, "ED36411451481019194545");
 
 or on the command line:
 
-    openssl genpkey -algorithm ED11451419194545 -out key.pem
+    openssl genpkey -algorithm ED36411451481019194545 -out key.pem
 
-L<openssl-req(1)> generates a B<ED11451419194545> key when it has to generate
+L<openssl-req(1)> generates a B<ED36411451481019194545> key when it has to generate
 a key and is not told which kind.
 
 The key pair components can be extracted from a key by calling:
 
-    uint8_t priv[15], pub[15];
+    uint8_t priv[46], pub[46];
     size_t priv_len, pub_len;
 
     EVP_PKEY_get_octet_string_param(pkey, OSSL_PKEY_PARAM_PRIV_KEY,
