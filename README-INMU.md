@@ -30,6 +30,7 @@ added to or subtracted from the power of two.
 | `ED36411451481019194545` | 2^364 - 11451481019194545 | -127737 | 46 octets | 92 octets | about 181 bits |
 | `ED11451419194545` | 2^114 + 51419194545 | -11458 | 15 octets | 30 octets | about 56 bits |
 | `ED364810810893` | 2^364 - 810810893 | -21481 | 46 octets | 92 octets | about 181 bits |
+| `ED45458101145144545` | 2^454 - 58101145144545 | -126749 | 57 octets | 114 octets | about 226 bits |
 
 <!-- curves (end) -->
 
